@@ -1,73 +1,68 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useEffect, useState } from "react";
-import { KeyboardControls } from "@react-three/drei";
-// import { useAudio } from "./lib/stores/useAudio";
+import { Suspense, useState } from "react";
 import "@fontsource/inter";
+import { useNoiseDetection } from "@/hooks/useNoiseDetection";
+import { Scene } from "@/components/Scene";
+import { ControlPanel } from "@/components/ControlPanel";
 
-// Import our game components
-
-// Define control keys for the game
-// const controls = [
-//   { name: "forward", keys: ["KeyW", "ArrowUp"] },
-//   { name: "backward", keys: ["KeyS", "ArrowDown"] },
-//   { name: "leftward", keys: ["KeyA", "ArrowLeft"] },
-//   { name: "rightward", keys: ["KeyD", "ArrowRight"] },
-//   { name: "punch", keys: ["KeyJ"] },
-//   { name: "kick", keys: ["KeyK"] },
-//   { name: "block", keys: ["KeyL"] },
-//   { name: "special", keys: ["Space"] },
-// ];
-
-// Main App component
 function App() {
-  //const { gamePhase } = useFighting();
-  const [showCanvas, setShowCanvas] = useState(false);
+  const [sensitivity, setSensitivity] = useState(50);
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
 
-  // Show the canvas once everything is loaded
-  useEffect(() => {
-    setShowCanvas(true);
-  }, []);
+  const {
+    isListening,
+    noiseLevel,
+    isNoiseDetected,
+    noiseHistory,
+    permissionGranted,
+    startListening,
+    stopListening,
+    clearHistory
+  } = useNoiseDetection(sensitivity);
+
+  const handleThemeToggle = () => {
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
 
   return (
-    <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}/>
-    // {showCanvas && (
-    //   <KeyboardControls map={controls}>
-    //     {gamePhase === 'menu' && <Menu />}
+    <div 
+      className={theme === 'dark' ? 'dark' : ''}
+      style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}
+    >
+      <Canvas
+        camera={{
+          position: [0, 0, 8],
+          fov: 45,
+          near: 0.1,
+          far: 1000
+        }}
+        gl={{
+          antialias: true,
+          powerPreference: "default"
+        }}
+      >
+        <Suspense fallback={null}>
+          <Scene 
+            theme={theme}
+            isNoiseDetected={isNoiseDetected}
+            noiseLevel={noiseLevel}
+          />
+        </Suspense>
+      </Canvas>
 
-    //     {gamePhase === 'character_selection' && <CharacterSelection />}
-
-    //     {(gamePhase === 'fighting' || gamePhase === 'round_end' || gamePhase === 'match_end') && (
-    //       <>
-    //         <Canvas
-    //           shadows
-    //           camera={{
-    //             position: [0, 2, 8],
-    //             fov: 45,
-    //             near: 0.1,
-    //             far: 1000
-    //           }}
-    //           gl={{
-    //             antialias: true,
-    //             powerPreference: "default"
-    //           }}
-    //         >
-    //           <color attach="background" args={["#111111"]} />
-
-    //           {/* Lighting */}
-    //           <Lights />
-
-    //           <Suspense fallback={null}>
-    //           </Suspense>
-    //         </Canvas>
-    //         <GameUI />
-    //       </>
-    //     )}
-
-    //     <ShortcutManager />
-    //     <SoundManager />
-    //   </KeyboardControls>
-    // )}
-    //</div>
+      <ControlPanel
+        isListening={isListening}
+        sensitivity={sensitivity}
+        theme={theme}
+        noiseHistory={noiseHistory}
+        permissionGranted={permissionGranted}
+        onStartListening={startListening}
+        onStopListening={stopListening}
+        onSensitivityChange={setSensitivity}
+        onThemeToggle={handleThemeToggle}
+        onClearHistory={clearHistory}
+      />
+    </div>
   );
 }
 
