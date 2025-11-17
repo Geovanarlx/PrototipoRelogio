@@ -2,14 +2,17 @@ import { WatchFace } from './WatchFace';
 import { NoiseIndicator } from './NoiseIndicator';
 import { NoiseLevelVisualizer } from './NoiseLevelVisualizer';
 import { OrbitControls } from '@react-three/drei';
+import type { AlertType } from '@/App';
 
 interface SceneProps {
   theme: 'light' | 'dark';
   isNoiseDetected: boolean;
   noiseLevel: number;
+  alertType: AlertType;
+  vibrationEnabled: boolean;
 }
 
-export function Scene({ theme, isNoiseDetected, noiseLevel }: SceneProps) {
+export function Scene({ theme, isNoiseDetected, noiseLevel, alertType, vibrationEnabled }: SceneProps) {
   return (
     <>
       <color attach="background" args={[theme === 'dark' ? '#0a0a0a' : '#e8e8e8']} />
@@ -30,7 +33,9 @@ export function Scene({ theme, isNoiseDetected, noiseLevel }: SceneProps) {
       <NoiseIndicator 
         isDetected={isNoiseDetected} 
         level={noiseLevel} 
-        theme={theme} 
+        theme={theme}
+        alertType={alertType}
+        vibrationEnabled={vibrationEnabled}
       />
       <NoiseLevelVisualizer 
         level={noiseLevel} 

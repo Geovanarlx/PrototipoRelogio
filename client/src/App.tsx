@@ -5,9 +5,14 @@ import { useNoiseDetection } from "@/hooks/useNoiseDetection";
 import { Scene } from "@/components/Scene";
 import { ControlPanel } from "@/components/ControlPanel";
 
+export type AlertType = 'pulse' | 'flash' | 'wave';
+
 function App() {
   const [sensitivity, setSensitivity] = useState(50);
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const [alertType, setAlertType] = useState<AlertType>('pulse');
+  const [vibrationEnabled, setVibrationEnabled] = useState(true);
+  const [batterySaverMode, setBatterySaverMode] = useState(false);
 
   const {
     isListening,
@@ -18,7 +23,7 @@ function App() {
     startListening,
     stopListening,
     clearHistory
-  } = useNoiseDetection(sensitivity);
+  } = useNoiseDetection(sensitivity, batterySaverMode);
 
   const handleThemeToggle = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
@@ -46,6 +51,8 @@ function App() {
             theme={theme}
             isNoiseDetected={isNoiseDetected}
             noiseLevel={noiseLevel}
+            alertType={alertType}
+            vibrationEnabled={vibrationEnabled}
           />
         </Suspense>
       </Canvas>
@@ -56,11 +63,17 @@ function App() {
         theme={theme}
         noiseHistory={noiseHistory}
         permissionGranted={permissionGranted}
+        alertType={alertType}
+        vibrationEnabled={vibrationEnabled}
+        batterySaverMode={batterySaverMode}
         onStartListening={startListening}
         onStopListening={stopListening}
         onSensitivityChange={setSensitivity}
         onThemeToggle={handleThemeToggle}
         onClearHistory={clearHistory}
+        onAlertTypeChange={setAlertType}
+        onVibrationToggle={() => setVibrationEnabled(prev => !prev)}
+        onBatterySaverToggle={() => setBatterySaverMode(prev => !prev)}
       />
     </div>
   );

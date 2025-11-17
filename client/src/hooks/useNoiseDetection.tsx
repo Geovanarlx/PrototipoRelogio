@@ -6,7 +6,7 @@ export interface NoiseEvent {
   intensity: 'low' | 'medium' | 'high';
 }
 
-export function useNoiseDetection(sensitivity: number = 50) {
+export function useNoiseDetection(sensitivity: number = 50, batterySaverMode: boolean = false) {
   const [isListening, setIsListening] = useState(false);
   const [noiseLevel, setNoiseLevel] = useState(0);
   const [isNoiseDetected, setIsNoiseDetected] = useState(false);
@@ -22,10 +22,15 @@ export function useNoiseDetection(sensitivity: number = 50) {
   const isNoiseDetectedRef = useRef(false);
   const lastEventTimeRef = useRef(0);
   const sensitivityRef = useRef(sensitivity);
+  const batterySaverRef = useRef(batterySaverMode);
 
   useEffect(() => {
     sensitivityRef.current = sensitivity;
   }, [sensitivity]);
+
+  useEffect(() => {
+    batterySaverRef.current = batterySaverMode;
+  }, [batterySaverMode]);
 
   const getIntensity = (level: number): 'low' | 'medium' | 'high' => {
     if (level < 33) return 'low';
@@ -51,7 +56,7 @@ export function useNoiseDetection(sensitivity: number = 50) {
     const detected = normalizedLevel > threshold;
     const currentDetectedState = isNoiseDetectedRef.current;
     const now = Date.now();
-    const cooldown = 500;
+    const cooldown = batterySaverRef.current ? 1000 : 500;
     
     if (detected && !currentDetectedState && (now - lastEventTimeRef.current) > cooldown) {
       const event: NoiseEvent = {

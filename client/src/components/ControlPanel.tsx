@@ -4,8 +4,10 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Mic, MicOff, Moon, Sun, Trash2 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Mic, MicOff, Moon, Sun, Trash2, Zap, Vibrate, Battery } from 'lucide-react';
 import { NoiseEvent } from '@/hooks/useNoiseDetection';
+import type { AlertType } from '@/App';
 
 interface ControlPanelProps {
   isListening: boolean;
@@ -13,11 +15,17 @@ interface ControlPanelProps {
   theme: 'light' | 'dark';
   noiseHistory: NoiseEvent[];
   permissionGranted: boolean | null;
+  alertType: AlertType;
+  vibrationEnabled: boolean;
+  batterySaverMode: boolean;
   onStartListening: () => void;
   onStopListening: () => void;
   onSensitivityChange: (value: number) => void;
   onThemeToggle: () => void;
   onClearHistory: () => void;
+  onAlertTypeChange: (type: AlertType) => void;
+  onVibrationToggle: () => void;
+  onBatterySaverToggle: () => void;
 }
 
 export function ControlPanel({
@@ -26,11 +34,17 @@ export function ControlPanel({
   theme,
   noiseHistory,
   permissionGranted,
+  alertType,
+  vibrationEnabled,
+  batterySaverMode,
   onStartListening,
   onStopListening,
   onSensitivityChange,
   onThemeToggle,
-  onClearHistory
+  onClearHistory,
+  onAlertTypeChange,
+  onVibrationToggle,
+  onBatterySaverToggle
 }: ControlPanelProps) {
   const formatTime = (timestamp: number) => {
     const date = new Date(timestamp);
@@ -124,6 +138,59 @@ export function ControlPanel({
             <p className="text-xs text-muted-foreground">
               Ajuste a sensibilidade da detecção de ruído
             </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="alert-type">Tipo de Alerta Visual</Label>
+            <Select value={alertType} onValueChange={onAlertTypeChange}>
+              <SelectTrigger id="alert-type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pulse">
+                  <div className="flex items-center gap-2">
+                    <Zap className="h-4 w-4" />
+                    Pulso
+                  </div>
+                </SelectItem>
+                <SelectItem value="flash">
+                  <div className="flex items-center gap-2">
+                    <Zap className="h-4 w-4" />
+                    Flash
+                  </div>
+                </SelectItem>
+                <SelectItem value="wave">
+                  <div className="flex items-center gap-2">
+                    <Zap className="h-4 w-4" />
+                    Onda
+                  </div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Vibrate className="h-4 w-4" />
+              <Label htmlFor="vibration">Vibração</Label>
+            </div>
+            <Switch
+              id="vibration"
+              checked={vibrationEnabled}
+              onCheckedChange={onVibrationToggle}
+            />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Battery className="h-4 w-4" />
+              <Label htmlFor="battery-saver">Economia de Bateria</Label>
+            </div>
+            <Switch
+              id="battery-saver"
+              checked={batterySaverMode}
+              onCheckedChange={onBatterySaverToggle}
+            />
           </div>
         </CardContent>
       </Card>
